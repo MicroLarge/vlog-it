@@ -1,0 +1,128 @@
+.filter-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.filter-trigger-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 53px;
+  padding: 0 22px 0 14px;
+  background-color: var(--color-btn-gray);
+  border-radius: var(--radius-btn);
+  box-shadow: var(--shadow-pill);
+  color: var(--color-text-light);
+  font-weight: 600;
+  font-size: 26px;
+  line-height: 1;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.filter-trigger-btn:hover {
+  transform: translateY(-1px);
+  background-color: #5b5b5b;
+}
+
+.filter-trigger-btn img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+
+.filter-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background-color: var(--color-primary);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.filter-popover {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 30;
+  width: 294px;
+  background-color: var(--color-filter-bg);
+  border-radius: 16px;
+  box-shadow: var(--shadow-card);
+  padding: 18px 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: var(--color-text-light);
+}
+
+.filter-popover-title {
+  margin: 0;
+  text-align: center;
+  font-weight: 600;
+  font-size: 20px;
+  letter-spacing: 0.4px;
+  color: var(--color-text-light);
+}
+
+.filter-popover-search {
+  width: 100%;
+  height: 35px;
+  padding: 0 16px;
+  background-color: var(--color-btn-gray);
+  border: none;
+  border-radius: var(--radius-btn);
+  box-shadow: var(--shadow-pill);
+  color: var(--color-text-light);
+  font-weight: 600;
+  font-size: 13px;
+  text-align: center;
+  outline: none;
+}
+
+.filter-popover-search::placeholder {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.filter-popover-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-height: 150px;
+  overflow-y: auto;
+}
+
+.filter-popover-empty {
+  margin: 4px 0;
+  width: 100%;
+  text-align: center;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.filter-popover-clear {
+  align-self: center;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  color: var(--color-text-light);
+}
+
+@media (max-width: 768px) {
+  .filter-trigger-btn {
+    height: 36px;
+    padding: 0 14px 0 10px;
+    font-size: 16px;
+    gap: 6px;
+  }
+
+  .filter-trigger-btn img {
+    width: 18px;
+    height: 18px;
+  }
+}

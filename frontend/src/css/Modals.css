@@ -1,0 +1,446 @@
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background-color: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  overflow-y: auto;
+}
+
+.modal-card {
+  position: relative;
+  width: 100%;
+  background-color: var(--color-primary);
+  color: var(--color-text-light);
+  box-shadow: var(--shadow-modal);
+}
+
+.modal-close-btn {
+  position: absolute;
+  top: 26px;
+  right: 28px;
+  z-index: 5;
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: background-color 0.15s ease;
+}
+
+.modal-close-btn:hover {
+  background-color: rgba(255, 255, 255, 0.18);
+}
+
+.modal-close-btn img {
+  width: 24px;
+  height: 24px;
+}
+
+/* Vlog Detail Modal (Figma 11023:137) */
+.vlog-detail-modal {
+  max-width: 1380px;
+  border-radius: var(--radius-modal-lg);
+  padding: 36px 86px 42px;
+  max-height: 92svh;
+  overflow-y: auto;
+}
+
+.vlog-detail-player {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 520px;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  background-color: var(--color-surface-muted);
+  box-shadow: 0 0 10px 4px rgba(0, 0, 0, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vlog-detail-player video,
+.vlog-detail-player-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.vlog-detail-play-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background-color: rgba(0, 0, 0, 0.15);
+}
+
+.vlog-detail-play-overlay img {
+  width: 120px;
+  height: 120px;
+  object-fit: contain;
+}
+
+.vlog-detail-playing-badge {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background-color: rgba(0, 0, 0, 0.65);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.vlog-detail-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 20px;
+}
+
+.vlog-detail-title {
+  margin: 0;
+  font-weight: 600;
+  font-size: clamp(24px, 3vw, 44px);
+  line-height: 1.15;
+  color: var(--color-text-light);
+}
+
+.vlog-detail-like-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  font-size: clamp(24px, 3vw, 44px);
+  color: var(--color-text-light);
+  flex-shrink: 0;
+}
+
+.vlog-detail-like-btn.is-liked {
+  color: #ffd166;
+}
+
+.vlog-detail-like-btn img {
+  width: clamp(32px, 4vw, 56px);
+  height: clamp(32px, 4vw, 56px);
+  object-fit: contain;
+}
+
+.vlog-detail-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 10px;
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.vlog-detail-description {
+  margin: 18px 0 22px;
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 1.45;
+  word-break: break-word;
+}
+
+.vlog-detail-comments-title {
+  margin: 0 0 12px;
+  font-weight: 600;
+  font-size: 20px;
+}
+
+.vlog-detail-comment-form {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--color-text-light);
+  padding-bottom: 8px;
+  max-width: 953px;
+}
+
+.vlog-detail-comment-form input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--color-text-light);
+  font-weight: 600;
+  font-size: 18px;
+}
+
+.vlog-detail-comment-form input::placeholder {
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.vlog-detail-comment-submit {
+  padding: 6px 16px;
+  border-radius: var(--radius-btn);
+  background-color: var(--color-btn-dark);
+  color: var(--color-text-light);
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.vlog-detail-comments-list {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 953px;
+}
+
+.vlog-detail-comment-item {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background-color: rgba(255, 255, 255, 0.12);
+  font-size: 14px;
+}
+
+.vlog-detail-comment-author {
+  font-weight: 700;
+  margin-right: 8px;
+}
+
+.vlog-detail-comment-time {
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+.vlog-detail-comment-text {
+  margin: 4px 0 0;
+  line-height: 1.4;
+}
+
+/* Create / Manage Vlog Modals (Figma 11023:2 & 11023:396) */
+.vlog-form-modal {
+  max-width: 1184px;
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: 38px 44px 42px;
+}
+
+.vlog-form-grid {
+  display: grid;
+  grid-template-columns: minmax(280px, 525px) 1fr;
+  gap: 44px;
+  align-items: stretch;
+}
+
+.vlog-upload-box {
+  min-height: 360px;
+  background-color: var(--color-primary-light);
+  border-radius: var(--radius-card);
+  box-shadow: 0 0 10px 4px rgba(0, 0, 0, 0.25);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 20px;
+  overflow: hidden;
+  position: relative;
+}
+
+.vlog-upload-box--compact {
+  min-height: 300px;
+}
+
+.vlog-upload-preview-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.72;
+}
+
+.vlog-upload-btn {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 22px;
+  border-radius: var(--radius-btn);
+  border: 1px solid var(--color-text-light);
+  background-color: rgba(43, 78, 214, 0.72);
+  color: var(--color-text-light);
+  font-weight: 500;
+  font-size: 22px;
+}
+
+.vlog-upload-btn img {
+  width: 24px;
+  height: 24px;
+}
+
+.vlog-upload-filename {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  word-break: break-all;
+}
+
+.vlog-form-fields {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 28px;
+  padding-top: 16px;
+}
+
+.vlog-form-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-bottom: 1px solid var(--color-text-light);
+  padding-bottom: 10px;
+}
+
+.vlog-form-row label {
+  font-weight: 500;
+  font-size: 24px;
+  white-space: nowrap;
+}
+
+.vlog-form-row input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--color-text-light);
+  font-weight: 500;
+  font-size: 20px;
+}
+
+.vlog-form-row input::placeholder {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.vlog-form-actions {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+
+.vlog-form-cta {
+  min-width: 280px;
+  height: 70px;
+  padding: 0 32px;
+  background-color: var(--color-btn-dark);
+  border-radius: var(--radius-btn);
+  box-shadow: var(--shadow-btn);
+  font-weight: 700;
+  font-size: 28px;
+  color: var(--color-text-light);
+}
+
+.vlog-form-secondary {
+  height: 70px;
+  padding: 0 28px;
+  background-color: var(--color-btn-gray);
+  border-radius: var(--radius-btn);
+  box-shadow: var(--shadow-btn);
+  font-weight: 700;
+  font-size: 22px;
+  color: var(--color-text-light);
+}
+
+/* Edit Profile Modal */
+.edit-profile-modal {
+  max-width: 560px;
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: 40px 36px 36px;
+}
+
+.edit-profile-title {
+  margin: 0 0 24px;
+  text-align: center;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+@media (max-width: 1024px) {
+  .vlog-detail-modal {
+    border-radius: 36px;
+    padding: 32px 36px 34px;
+  }
+
+  .vlog-form-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .vlog-upload-box {
+    min-height: 240px;
+  }
+}
+
+@media (max-width: 768px) {
+  .modal-backdrop {
+    padding: 12px;
+  }
+
+  .vlog-detail-modal {
+    border-radius: var(--radius-card);
+    padding: 24px 18px 26px;
+  }
+
+  .modal-close-btn {
+    top: 12px;
+    right: 12px;
+  }
+
+  .vlog-detail-play-overlay img {
+    width: 72px;
+    height: 72px;
+  }
+
+  .vlog-detail-description {
+    font-size: 15px;
+  }
+
+  .vlog-detail-comment-form input {
+    font-size: 15px;
+  }
+
+  .vlog-form-modal {
+    padding: 32px 20px 28px;
+  }
+
+  .vlog-form-row label {
+    font-size: 18px;
+  }
+
+  .vlog-form-row input {
+    font-size: 16px;
+  }
+
+  .vlog-form-cta {
+    width: 100%;
+    min-width: 0;
+    height: 56px;
+    font-size: 22px;
+  }
+
+  .vlog-form-secondary {
+    width: 100%;
+    height: 52px;
+    font-size: 18px;
+  }
+}

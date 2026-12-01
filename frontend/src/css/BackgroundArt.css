@@ -1,0 +1,108 @@
+.bg-art {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.bg-art img {
+  position: absolute;
+  user-select: none;
+}
+
+.bg-art-turtle {
+  mix-blend-mode: multiply;
+}
+
+/* Standard page / home-top layout */
+.bg-art--page .bg-art-turtle,
+.bg-art--home-top .bg-art-turtle {
+  top: 64px;
+  left: clamp(20px, 8vw, 174px);
+  width: clamp(190px, 26vw, 480px);
+  height: auto;
+}
+
+.bg-art--page .bg-art-characters,
+.bg-art--home-top .bg-art-characters {
+  bottom: -60px;
+  left: clamp(-140px, -10vw, -60px);
+  width: clamp(380px, 68vw, 1300px);
+  height: auto;
+}
+
+.bg-art--page .bg-art-phone,
+.bg-art--home-top .bg-art-phone {
+  top: 56px;
+  right: -30px;
+  width: clamp(240px, 36vw, 680px);
+  height: auto;
+}
+
+/* Home lower showcase layout (mirrored positions from Figma 15:94) */
+.bg-art--home-bottom .bg-art-phone {
+  top: 24px;
+  left: clamp(-80px, 8vw, 160px);
+  width: clamp(220px, 32vw, 590px);
+  height: auto;
+  transform: scaleX(-1);
+}
+
+.bg-art--home-bottom .bg-art-turtle {
+  top: 24px;
+  left: 52%;
+  transform: translateX(-50%);
+  width: clamp(190px, 26vw, 460px);
+  height: auto;
+}
+
+.bg-art--home-bottom .bg-art-characters {
+  bottom: -40px;
+  right: clamp(-320px, -12vw, -160px);
+  width: clamp(360px, 52vw, 960px);
+  height: auto;
+}
+
+@media (max-width: 768px) {
+  .bg-art--page .bg-art-turtle,
+  .bg-art--home-top .bg-art-turtle {
+    top: 24px;
+    left: -12px;
+    width: 190px;
+  }
+
+  .bg-art--page .bg-art-characters,
+  .bg-art--home-top .bg-art-characters {
+    bottom: -10px;
+    left: -130px;
+    width: 520px;
+  }
+
+  .bg-art--page .bg-art-phone,
+  .bg-art--home-top .bg-art-phone {
+    top: 120px;
+    right: -80px;
+    width: 280px;
+  }
+
+  .bg-art--home-bottom .bg-art-phone {
+    top: 40px;
+    left: -60px;
+    width: 250px;
+  }
+
+  .bg-art--home-bottom .bg-art-turtle {
+    top: 32px;
+    left: auto;
+    right: 8px;
+    transform: none;
+    width: 195px;
+  }
+
+  .bg-art--home-bottom .bg-art-characters {
+    bottom: -20px;
+    right: -180px;
+    width: 340px;
+  }
+}

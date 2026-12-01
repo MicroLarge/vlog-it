@@ -1,0 +1,244 @@
+.profile-page {
+  position: relative;
+  flex: 1;
+  padding: 64px 32px 64px;
+  min-height: calc(100svh - 97px);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.profile-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 1434px;
+  background-color: var(--color-primary);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  color: var(--color-text-light);
+  padding: 28px 0 56px;
+}
+
+.profile-header {
+  display: flex;
+  align-items: center;
+  gap: 44px;
+  padding: 12px 60px 32px;
+  border-bottom: 1px solid var(--color-text-light);
+}
+
+.profile-avatar-btn {
+  width: 166px;
+  height: 166px;
+  border-radius: 50%;
+  background-color: var(--color-surface-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+  transition: transform 0.15s ease;
+}
+
+.profile-avatar-btn:hover {
+  transform: scale(1.03);
+}
+
+.profile-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-avatar-camera {
+  width: 50px;
+  height: 50px;
+  object-fit: contain;
+}
+
+.profile-info {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.profile-username {
+  margin: 0;
+  font-weight: 600;
+  font-size: clamp(28px, 3.2vw, 48px);
+  line-height: 1.1;
+  color: var(--color-text-light);
+  word-break: break-word;
+}
+
+.profile-sub-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 24px 48px;
+}
+
+.profile-subscribers {
+  font-weight: 600;
+  font-size: 24px;
+  color: var(--color-text-light);
+}
+
+.profile-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 256px;
+  height: 53px;
+  padding: 0 24px;
+  background-color: var(--color-btn-gray);
+  border-radius: var(--radius-btn);
+  box-shadow: var(--shadow-pill);
+  font-weight: 600;
+  font-size: 28px;
+  color: var(--color-text-light);
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.profile-action-btn:hover {
+  transform: translateY(-1px);
+  background-color: #5b5b5b;
+}
+
+.profile-toolbar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 20px;
+  padding: 32px 60px 40px;
+}
+
+.profile-toolbar-left {
+  justify-self: start;
+}
+
+.profile-toolbar-title {
+  margin: 0;
+  text-align: center;
+  font-weight: 700;
+  font-size: 32px;
+  color: var(--color-text-light);
+}
+
+.profile-toolbar-right {
+  justify-self: end;
+}
+
+.profile-vlogs-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 40px 64px;
+  padding: 0 70px;
+}
+
+.profile-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 600;
+  padding: 32px 0;
+}
+
+@media (max-width: 1180px) {
+  .profile-page {
+    padding: 44px 24px;
+  }
+
+  .profile-header {
+    padding: 12px 40px 28px;
+    gap: 28px;
+  }
+
+  .profile-toolbar {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      'title title'
+      'create filter';
+    padding: 24px 40px 32px;
+  }
+
+  .profile-toolbar-title {
+    grid-area: title;
+  }
+
+  .profile-toolbar-left {
+    grid-area: create;
+  }
+
+  .profile-toolbar-right {
+    grid-area: filter;
+  }
+
+  .profile-vlogs-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px 40px;
+    padding: 0 48px;
+  }
+}
+
+@media (max-width: 768px) {
+  .profile-page {
+    padding: 28px 18px 40px;
+    min-height: calc(100svh - 75px);
+  }
+
+  .profile-header {
+    padding: 10px 20px 20px;
+    gap: 16px;
+  }
+
+  .profile-avatar-btn {
+    width: 64px;
+    height: 64px;
+  }
+
+  .profile-avatar-camera {
+    width: 22px;
+    height: 22px;
+  }
+
+  .profile-info {
+    gap: 8px;
+  }
+
+  .profile-username {
+    font-size: 20px;
+  }
+
+  .profile-sub-row {
+    gap: 10px;
+  }
+
+  .profile-subscribers {
+    font-size: 13px;
+  }
+
+  .profile-action-btn {
+    min-width: 120px;
+    height: 36px;
+    font-size: 15px;
+    padding: 0 14px;
+  }
+
+  .profile-toolbar {
+    padding: 18px 20px 24px;
+    gap: 14px;
+  }
+
+  .profile-toolbar-title {
+    font-size: 24px;
+  }
+
+  .profile-vlogs-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    padding: 0 28px;
+  }
+}

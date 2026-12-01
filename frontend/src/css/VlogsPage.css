@@ -1,0 +1,241 @@
+.vlogs-page {
+  position: relative;
+  flex: 1;
+  padding: 56px 40px 64px;
+  min-height: calc(100svh - 97px);
+}
+
+.vlogs-content {
+  position: relative;
+  z-index: 1;
+  max-width: 1786px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 44px;
+}
+
+.search-bar {
+  width: 100%;
+  max-width: 754px;
+  height: 66px;
+  margin: 0 auto;
+  padding: 0 24px 0 30px;
+  background-color: var(--color-surface-muted);
+  border: 2px solid var(--color-search-text);
+  border-radius: var(--radius-pill);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.search-bar input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-weight: 500;
+  font-size: 28px;
+  color: var(--color-search-text);
+}
+
+.search-bar input::placeholder {
+  color: var(--color-search-text);
+}
+
+.search-bar-icon {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+}
+
+.vlogs-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.88fr) minmax(320px, 1fr);
+  gap: 42px;
+  align-items: start;
+}
+
+.vlogs-main-panel {
+  background-color: var(--color-primary);
+  border-radius: var(--radius-panel);
+  padding: 44px 48px 52px;
+  color: var(--color-text-light);
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.vlogs-panel-title {
+  margin: 0;
+  text-align: center;
+  font-weight: 700;
+  font-size: 48px;
+  line-height: 1.15;
+  color: var(--color-text-light);
+}
+
+.vlogs-filter-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.vlogs-active-tags {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-right: auto;
+}
+
+.vlogs-feed-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 36px 40px;
+}
+
+.vlogs-sidebar-panel {
+  background-color: var(--color-sidebar-dark);
+  border-radius: var(--radius-panel);
+  padding: 36px 34px 44px;
+  color: var(--color-text-light);
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.vlogs-sidebar-title {
+  margin: 0;
+  text-align: center;
+  font-weight: 700;
+  font-size: 32px;
+  line-height: 1.2;
+  color: var(--color-text-light);
+}
+
+.vlogs-sidebar-list {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.vlogs-empty-msg {
+  margin: 24px 0;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.9);
+  grid-column: 1 / -1;
+}
+
+/* Mobile Carousel Layout (Figma 11025:931) */
+.vlogs-mobile-stack {
+  display: none;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.vlogs-mobile-card {
+  border-radius: var(--radius-card);
+  padding: 20px 14px 24px;
+  color: var(--color-text-light);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.vlogs-mobile-card--most-liked {
+  background-color: var(--color-sidebar-dark);
+}
+
+.vlogs-mobile-card--feed {
+  background-color: var(--color-primary);
+}
+
+.vlogs-mobile-heading {
+  margin: 0;
+  text-align: center;
+  font-weight: 700;
+  font-size: 28px;
+  color: var(--color-text-light);
+}
+
+.vlogs-mobile-carousel {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) 24px;
+  align-items: center;
+  gap: 8px;
+}
+
+.vlogs-carousel-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 44px;
+}
+
+.vlogs-carousel-btn img {
+  width: 14px;
+  height: 24px;
+}
+
+@media (max-width: 1180px) {
+  .vlogs-page {
+    padding: 40px 28px 52px;
+  }
+
+  .vlogs-columns {
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+  }
+
+  .vlogs-main-panel {
+    padding: 36px 28px;
+  }
+
+  .vlogs-feed-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .vlogs-sidebar-panel {
+    padding: 36px 28px;
+  }
+}
+
+@media (max-width: 768px) {
+  .vlogs-page {
+    padding: 24px 10px 40px;
+    min-height: calc(100svh - 75px);
+  }
+
+  .vlogs-content {
+    gap: 24px;
+  }
+
+  .search-bar {
+    height: 45px;
+    padding: 0 16px 0 20px;
+  }
+
+  .search-bar input {
+    font-size: 18px;
+  }
+
+  .search-bar-icon {
+    width: 22px;
+    height: 22px;
+  }
+
+  .vlogs-columns {
+    display: none;
+  }
+
+  .vlogs-mobile-stack {
+    display: flex;
+  }
+}
