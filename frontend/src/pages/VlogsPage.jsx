@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
-import iconChevronLeft from '../assets/icon-chevron-left.svg'
-import iconChevronRight from '../assets/icon-chevron-right.svg'
+import iconChevronLeft from '../assets/icon-left.svg'
+import iconChevronRight from '../assets/icon-right.svg'
 import { BackgroundArt } from '../components/BackgroundArt'
 import { FilterPopover } from '../components/FilterPopover'
 import { SearchBar } from '../components/SearchBar'

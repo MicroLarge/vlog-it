@@ -39,6 +39,11 @@
   box-sizing: border-box;
 }
 
+html {
+  zoom: 80%;
+  height: 100%;
+}
+
 html,
 body {
   margin: 0;
@@ -49,6 +54,12 @@ body {
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
 }
 
 button,

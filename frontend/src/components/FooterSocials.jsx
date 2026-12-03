@@ -4,9 +4,9 @@ import socialTwitch from '../assets/social-twitch.svg'
 import socialYoutube from '../assets/social-youtube.svg'
 
 const SOCIAL_LINKS = [
-  { name: 'Instagram', href: 'https://instagram.com', icon: socialInstagram },
-  { name: 'Facebook', href: 'https://facebook.com', icon: socialFacebook },
-  { name: 'YouTube', href: 'https://youtube.com', icon: socialYoutube },
+  { name: 'Instagram', href: 'https://www.instagram.com/lsacbucuresti/', icon: socialInstagram },
+  { name: 'Facebook', href: 'https://www.facebook.com/LsacBucuresti/', icon: socialFacebook },
+  { name: 'YouTube', href: 'https://www.youtube.com/user/LSACBucuresti', icon: socialYoutube },
   { name: 'Twitch', href: 'https://twitch.tv', icon: socialTwitch },
 ]
 
