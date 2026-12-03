@@ -22,7 +22,7 @@
   width: 100%;
   max-width: none;
   flex: 1;
-  min-height: clamp(460px, 70svh, 860px);
+  min-height: clamp(560px, 90svh, 860px);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -92,7 +92,7 @@
   position: relative;
   flex: 1;
   width: 100%;
-  min-height: clamp(480px, 68svh, 820px);
+  min-height: clamp(500px, 85svh, 820px);
   display: flex;
   flex-direction: column;
   justify-content: flex-end;

@@ -15,11 +15,10 @@
   mix-blend-mode: multiply;
 }
 
-/* Standard page / home-top layout */
 .bg-art--page .bg-art-turtle,
 .bg-art--home-top .bg-art-turtle {
-  top: 64px;
-  left: clamp(20px, 8vw, 174px);
+  top: 75px;
+  left: clamp(30px, 10vw, 174px);
   width: clamp(190px, 26vw, 480px);
   height: auto;
 }
@@ -28,8 +27,8 @@
 .bg-art--home-top .bg-art-characters {
   bottom: 0;
   top: auto;
-  left: clamp(20px, 8vw, 170px);
-  width: clamp(240px, 34vw, 660px);
+  left: clamp(20px, 11vw, 170px);
+  width: clamp(240px, 30vw, 660px);
   height: auto;
 }
 
@@ -42,7 +41,6 @@
   height: auto;
 }
 
-/* Home lower showcase layout (mirrored positions from Figma 15:94) */
 .bg-art--home-bottom .bg-art-phone {
   bottom: 0;
   top: auto;
@@ -54,17 +52,18 @@
 
 .bg-art--home-bottom .bg-art-turtle {
   top: 24px;
-  left: 52%;
+  left: 59%;
   transform: translateX(-50%);
   width: clamp(190px, 26vw, 460px);
   height: auto;
 }
 
 .bg-art--home-bottom .bg-art-characters {
-  bottom: 0;
+  bottom: -5%;
   top: auto;
   right: clamp(-180px, -6vw, -80px);
   width: clamp(260px, 32vw, 620px);
+  rotate: calc(-30deg);
   height: auto;
 }
 
