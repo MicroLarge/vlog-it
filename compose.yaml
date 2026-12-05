@@ -29,7 +29,7 @@ services:
         condition: service_healthy
     develop:
       watch:
-        - action: sync
+        - action: sync+restart
           path: ./backend
           target: /backend
         - action: rebuild
@@ -45,9 +45,9 @@ services:
       - mongo-data:/data/db
     healthcheck:
       test: ["CMD", "mongo", "--eval", "db.adminCommand('ping')"]
-      interval: 10s
+      interval: 60s
       timeout: 5s
-      retries: 5
+      retries: 3
 
 volumes:
   mongo-data:
