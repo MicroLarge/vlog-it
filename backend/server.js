@@ -1,23 +1,52 @@
+require('dotenv').config();
+const path = require('path');
 const express = require('express');
-const app = express();
+const cors = require('cors');
 const mongoose = require('mongoose');
-app.use(express.json());
+
+const authRoutes = require('./routes/auth');
+const userRoutes = require('./routes/users');
+const vlogRoutes = require('./routes/vlogs');
+
+const app = express();
 
 // CORS
 app.use(cors({
-  origin: "http://localhost:5173",
-  credentials: true
+  origin: process.env.FRONTEND_URL || 'http://localhost:5173',
+  credentials: true,
 }));
 
-// Mongoose
-mongoose.connect(process.env.MONGO_URL)
-  .then(() => console.log('Connected to MongoDB'))
-  .catch(err => console.error('Error connecting to MongoDB:', err));
+app.use(express.json());
 
-app.listen(8000, () => {
-  console.log('Server is running on port 8000');
-});
+// Serve uploaded files
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
+// Health check
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok' });
 });
+
+// API routes
+app.use('/api/auth', authRoutes);
+app.use('/api/users', userRoutes);
+app.use('/api/vlogs', vlogRoutes);
+
+// Error handler
+app.use((err, req, res, next) => {
+  console.error(err);
+  res.status(err.status || 400).json({ message: err.message || 'Server error' });
+});
+
+// Connect DB and start server
+const PORT = process.env.PORT || 8000;
+mongoose.connect(process.env.MONGO_URL)
+  .then(() => {
+    console.log('Connected to MongoDB');
+    app.listen(PORT, () => {
+      console.log(`Server is running on port ${PORT}`);
+    });
+  })
+  .catch((err) => {
+    console.error('Error connecting to MongoDB:', err);
+    process.exit(1);
+  });

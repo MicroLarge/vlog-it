@@ -23,7 +23,11 @@ services:
     ports:
       - "8000:8000"
     environment:
+      - JWT_SECRET=${JWT_SECRET:?JWT_SECRET environment variable is not set}
       - MONGO_URL=mongodb://mongo:27017/vlogit
+      - PUBLIC_API_URL=http://localhost:8000
+    volumes:
+      - backend-uploads:/backend/uploads
     depends_on:
       mongo:
         condition: service_healthy
@@ -44,8 +48,8 @@ services:
     volumes:
       - mongo-data:/data/db
     healthcheck:
-      test: ["CMD", "mongo", "--eval", "db.adminCommand('ping')"]
-      interval: 60s
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
       timeout: 5s
       retries: 3
 
