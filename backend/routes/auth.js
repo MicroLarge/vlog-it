@@ -15,10 +15,11 @@ function signToken(userId) {
 
 router.post('/register', async (req, res) => {
   try {
-    const username = (req.body.username || req.body.fullName || '').trim();
-    const email = (req.body.email || '').trim().toLowerCase();
-    const telephone = (req.body.telephone || '').trim();
-    const password = req.body.password || '';
+    const body = req.body || {};
+    const username = String(body.username || body.fullName || '').trim();
+    const email = String(body.email || '').trim().toLowerCase();
+    const telephone = String(body.telephone || '').trim();
+    const password = String(body.password || '');
 
     if (!username || !email || !telephone || !password) {
       return res.status(400).json({ message: 'All fields are required' });
@@ -48,6 +49,10 @@ router.post('/register', async (req, res) => {
       user: formatUser(newUser, getBaseUrl(req)),
     });
   } catch (error) {
+    if (error?.code === 11000) {
+      const field = error.keyPattern?.email ? 'An account with this email already exists' : 'Username is already taken';
+      return res.status(409).json({ message: field });
+    }
     console.error(error);
     res.status(500).json({ message: 'Server error' });
   }
@@ -55,8 +60,9 @@ router.post('/register', async (req, res) => {
 
 router.post('/login', async (req, res) => {
   try {
-    const email = (req.body.email || '').trim().toLowerCase();
-    const password = req.body.password || '';
+    const body = req.body || {};
+    const email = String(body.email || '').trim().toLowerCase();
+    const password = String(body.password || '');
 
     if (!email || !password) {
       return res.status(400).json({ message: 'Email and password are required' });
@@ -102,7 +108,8 @@ router.post('/logout', (req, res) => {
 
 router.post('/forgot-password', async (req, res) => {
   try {
-    const email = (req.body.email || '').trim().toLowerCase();
+    const body = req.body || {};
+    const email = String(body.email || '').trim().toLowerCase();
     if (!email) {
       return res.status(400).json({ message: 'Email is required' });
     }

@@ -14,11 +14,21 @@ export function LoginPage() {
   const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [error, setError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault()
-    login(email)
-    navigate('/')
+    setError('')
+    setSubmitting(true)
+    try {
+      await login(email, password)
+      navigate('/')
+    } catch (err) {
+      setError(err.message || 'Login failed')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -67,7 +77,13 @@ export function LoginPage() {
             />
           </div>
 
-          <button type="submit" className="auth-submit-btn">
+          {error && (
+            <p className="auth-error" role="alert">
+              {error}
+            </p>
+          )}
+
+          <button type="submit" className="auth-submit-btn" disabled={submitting}>
             Log in
           </button>
         </form>

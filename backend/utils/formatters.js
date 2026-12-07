@@ -1,5 +1,5 @@
 function getBaseUrl(req) {
-  return process.env.PUBLIC_API_URL || `${req.protocol}://${req.get('host')}`;
+  return (process.env.PUBLIC_API_URL || `${req.protocol}://${req.get('host')}`).replace(/\/+$/, '');
 }
 
 function toAbsoluteUrl(urlPath, baseUrl) {
@@ -31,17 +31,30 @@ function formatUser(user, baseUrl) {
   };
 }
 
-function formatComment(comment) {
+function formatComment(comment, currentUserId, vlogAuthorId) {
+  const commentAuthorId =
+    typeof comment.author === 'object' && comment.author?._id
+      ? comment.author._id.toString()
+      : comment.author?.toString();
+
   const authorName =
     typeof comment.author === 'object' && comment.author?.username
       ? comment.author.username
       : 'Unknown';
+
+  const currentId = currentUserId ? currentUserId.toString() : null;
+  const canDelete = Boolean(
+    currentId &&
+      (commentAuthorId === currentId ||
+        (vlogAuthorId && vlogAuthorId === currentId))
+  );
 
   return {
     id: comment._id.toString(),
     author: authorName,
     text: comment.text,
     createdAt: formatRelativeTime(comment.createdAt),
+    canDelete,
   };
 }
 
@@ -71,7 +84,9 @@ function formatVlog(vlog, currentUserId, baseUrl) {
     description: vlog.description || '',
     author: authorName,
     isMine: Boolean(currentUserId && authorId === currentUserId.toString()),
-    comments: (vlog.comments || []).map(formatComment),
+    comments: (vlog.comments || []).map((comment) =>
+      formatComment(comment, currentUserId, authorId)
+    ),
   };
 }
 

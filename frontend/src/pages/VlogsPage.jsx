@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import iconChevronLeft from '../assets/icon-left.svg'
 import iconChevronRight from '../assets/icon-right.svg'
 import { BackgroundArt } from '../components/BackgroundArt'
@@ -14,7 +14,18 @@ import '../css/VlogsPage.css'
  * Vlogs discovery page matching Figma 11023:548, 11041:9624, 11025:711, and 11025:931.
  */
 export function VlogsPage() {
-  const { vlogs, toggleLike, addComment } = useApp()
+  const {
+    vlogs,
+    refreshVlogs,
+    incrementViews,
+    toggleLike,
+    addComment,
+    deleteComment,
+  } = useApp()
+
+  useEffect(() => {
+    refreshVlogs().catch(() => {})
+  }, [refreshVlogs])
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedTags, setSelectedTags] = useState([])
   const [activeVlogId, setActiveVlogId] = useState(null)
@@ -262,6 +273,8 @@ export function VlogsPage() {
         onClose={() => setActiveVlogId(null)}
         onLike={toggleLike}
         onAddComment={addComment}
+        onDeleteComment={deleteComment}
+        onPlay={incrementViews}
       />
     </main>
   )

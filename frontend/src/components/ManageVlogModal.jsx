@@ -9,6 +9,8 @@ function ManageVlogDialog({ vlog, onClose, onSave, onDelete }) {
   const [tags, setTags] = useState(
     vlog.tags && vlog.tags.length > 0 ? vlog.tags.join(', ') : 'NONE'
   )
+  const [error, setError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
 
   useEffect(() => {
     const handleKey = (event) => {
@@ -18,16 +20,32 @@ function ManageVlogDialog({ vlog, onClose, onSave, onDelete }) {
     return () => document.removeEventListener('keydown', handleKey)
   }, [onClose])
 
-  const handleSave = (event) => {
+  const handleSave = async (event) => {
     event.preventDefault()
-    const cleanTags = tags === 'NONE' ? '' : tags
-    onSave(vlog.id, { title, description, tags: cleanTags })
-    onClose()
+    setError('')
+    setSubmitting(true)
+    try {
+      const cleanTags = tags === 'NONE' ? '' : tags
+      await onSave(vlog.id, { title, description, tags: cleanTags })
+      onClose()
+    } catch (err) {
+      setError(err.message || 'Failed to save changes')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
-  const handleDelete = () => {
-    onDelete(vlog.id)
-    onClose()
+  const handleDelete = async () => {
+    setError('')
+    setSubmitting(true)
+    try {
+      await onDelete(vlog.id)
+      onClose()
+    } catch (err) {
+      setError(err.message || 'Failed to delete vlog')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -101,14 +119,21 @@ function ManageVlogDialog({ vlog, onClose, onSave, onDelete }) {
             </div>
           </div>
 
+          {error && (
+            <p className="auth-error" role="alert">
+              {error}
+            </p>
+          )}
+
           <div className="vlog-form-actions">
-            <button type="submit" className="vlog-form-secondary">
+            <button type="submit" className="vlog-form-secondary" disabled={submitting}>
               Save changes
             </button>
             <button
               type="button"
               className="vlog-form-cta"
               onClick={handleDelete}
+              disabled={submitting}
             >
               Delete video
             </button>

@@ -5,7 +5,10 @@ import '../css/Modals.css'
 
 function EditProfileDialog({ user, onClose, onSave }) {
   const [username, setUsername] = useState(user?.username || '')
-  const [avatarUrl, setAvatarUrl] = useState(user?.avatarUrl || null)
+  const [avatarFile, setAvatarFile] = useState(null)
+  const [fileName, setFileName] = useState('')
+  const [error, setError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
   const fileRef = useRef(null)
 
   useEffect(() => {
@@ -19,13 +22,23 @@ function EditProfileDialog({ user, onClose, onSave }) {
   const handleAvatarChange = (event) => {
     const file = event.target.files?.[0]
     if (!file) return
-    setAvatarUrl(URL.createObjectURL(file))
+    setAvatarFile(file)
+    setFileName(file.name)
+    setError('')
   }
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault()
-    onSave({ username, avatarUrl })
-    onClose()
+    setError('')
+    setSubmitting(true)
+    try {
+      await onSave({ username, avatarFile })
+      onClose()
+    } catch (err) {
+      setError(err.message || 'Failed to update profile')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -84,8 +97,15 @@ function EditProfileDialog({ user, onClose, onSave }) {
             </button>
           </div>
 
+          {fileName && <p className="vlog-upload-filename">{fileName}</p>}
+          {error && (
+            <p className="auth-error" role="alert">
+              {error}
+            </p>
+          )}
+
           <div className="vlog-form-actions">
-            <button type="submit" className="vlog-form-cta">
+            <button type="submit" className="vlog-form-cta" disabled={submitting}>
               Save Profile
             </button>
           </div>
@@ -96,9 +116,7 @@ function EditProfileDialog({ user, onClose, onSave }) {
 }
 
 /**
- * Profile editor modal for updating username and avatar preview.
- *
- * TODO(backend): Send avatarFile via FormData to PATCH /api/users/me.
+ * Profile editor modal for updating username and avatar upload.
  */
 export function EditProfileModal({ isOpen, user, onClose, onSave }) {
   if (!isOpen) return null

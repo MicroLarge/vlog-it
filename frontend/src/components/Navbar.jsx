@@ -25,8 +25,8 @@ export function Navbar() {
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [menuOpen])
 
-  const handleLogout = () => {
-    logout()
+  const handleLogout = async () => {
+    await logout()
     setMenuOpen(false)
     navigate('/')
   }

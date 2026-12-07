@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import iconClose from '../assets/icon-close.svg'
 import iconLikeTurtle from '../assets/icon-like-turtle.png'
 import iconPlay from '../assets/icon-play.png'
@@ -8,9 +8,25 @@ import { TagPill } from './TagPill'
 /**
  * Interactive vlog detail overlay matching Figma 11023:137 / 11025:134 / 11025:1047.
  */
-export function VlogDetailModal({ vlog, onClose, onLike, onAddComment }) {
+export function VlogDetailModal({
+  vlog,
+  onClose,
+  onLike,
+  onAddComment,
+  onDeleteComment,
+  onPlay,
+}) {
   const [commentText, setCommentText] = useState('')
+  const [commentErrorState, setCommentErrorState] = useState({ vlogId: null, message: '' })
   const [isPlaying, setIsPlaying] = useState(false)
+  const viewedVlogIdRef = useRef(null)
+  const commentError = commentErrorState.vlogId === vlog?.id ? commentErrorState.message : ''
+
+  useEffect(() => {
+    if (!vlog) {
+      viewedVlogIdRef.current = null
+    }
+  }, [vlog])
 
   useEffect(() => {
     const handleKey = (event) => {
@@ -22,11 +38,31 @@ export function VlogDetailModal({ vlog, onClose, onLike, onAddComment }) {
 
   if (!vlog) return null
 
-  const handleSubmit = (event) => {
+  const handleVideoPlay = () => {
+    if (!vlog || viewedVlogIdRef.current === vlog.id) return
+    viewedVlogIdRef.current = vlog.id
+    onPlay?.(vlog.id)
+  }
+
+  const handleSubmit = async (event) => {
     event.preventDefault()
     if (!commentText.trim()) return
-    onAddComment(vlog.id, commentText)
-    setCommentText('')
+    setCommentErrorState({ vlogId: vlog.id, message: '' })
+    try {
+      await onAddComment(vlog.id, commentText)
+      setCommentText('')
+    } catch (err) {
+      setCommentErrorState({ vlogId: vlog.id, message: err.message || 'Failed to post comment' })
+    }
+  }
+
+  const handleDeleteComment = async (commentId) => {
+    setCommentErrorState({ vlogId: vlog.id, message: '' })
+    try {
+      await onDeleteComment?.(vlog.id, commentId)
+    } catch (err) {
+      setCommentErrorState({ vlogId: vlog.id, message: err.message || 'Failed to delete comment' })
+    }
   }
 
   return (
@@ -53,7 +89,12 @@ export function VlogDetailModal({ vlog, onClose, onLike, onAddComment }) {
 
         <div className="vlog-detail-player">
           {vlog.videoUrl ? (
-            <video src={vlog.videoUrl} controls autoPlay={false} />
+            <video
+              src={vlog.videoUrl}
+              controls
+              autoPlay={false}
+              onPlay={handleVideoPlay}
+            />
           ) : (
             <>
               {vlog.thumbnail && (
@@ -66,7 +107,12 @@ export function VlogDetailModal({ vlog, onClose, onLike, onAddComment }) {
               <button
                 type="button"
                 className="vlog-detail-play-overlay"
-                onClick={() => setIsPlaying((prev) => !prev)}
+                onClick={() => {
+                  if (!isPlaying) {
+                    handleVideoPlay()
+                  }
+                  setIsPlaying((prev) => !prev)
+                }}
                 aria-label={isPlaying ? 'Pauză video' : 'Redă video'}
               >
                 <img src={iconPlay} alt="" aria-hidden="true" />
@@ -119,7 +165,10 @@ export function VlogDetailModal({ vlog, onClose, onLike, onAddComment }) {
           <input
             type="text"
             value={commentText}
-            onChange={(e) => setCommentText(e.target.value)}
+            onChange={(e) => {
+              setCommentText(e.target.value)
+              if (commentError) setCommentErrorState({ vlogId: null, message: '' })
+            }}
             placeholder="Leave a comment..."
             aria-label="Leave a comment"
           />
@@ -130,17 +179,35 @@ export function VlogDetailModal({ vlog, onClose, onLike, onAddComment }) {
           )}
         </form>
 
+        {commentError && (
+          <p className="auth-error" role="alert">
+            {commentError}
+          </p>
+        )}
+
         {vlog.comments && vlog.comments.length > 0 && (
           <div className="vlog-detail-comments-list">
             {vlog.comments.map((comment) => (
               <div key={comment.id} className="vlog-detail-comment-item">
-                <div>
-                  <span className="vlog-detail-comment-author">
-                    {comment.author}
-                  </span>
-                  <span className="vlog-detail-comment-time">
-                    {comment.createdAt}
-                  </span>
+                <div className="vlog-detail-comment-header">
+                  <div>
+                    <span className="vlog-detail-comment-author">
+                      {comment.author}
+                    </span>
+                    <span className="vlog-detail-comment-time">
+                      {comment.createdAt}
+                    </span>
+                  </div>
+                  {(comment.canDelete || vlog.isMine) && onDeleteComment && (
+                    <button
+                      type="button"
+                      className="vlog-detail-comment-delete"
+                      onClick={() => handleDeleteComment(comment.id)}
+                      aria-label={`Șterge comentariul lui ${comment.author}`}
+                    >
+                      Delete
+                    </button>
+                  )}
                 </div>
                 <p className="vlog-detail-comment-text">{comment.text}</p>
               </div>

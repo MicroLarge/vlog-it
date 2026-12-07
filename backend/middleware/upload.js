@@ -21,7 +21,9 @@ const uploadAvatar = multer({
   limits: { fileSize: 5 * 1024 * 1024 }, // 5 MB
   fileFilter: (req, file, cb) => {
     if (file.mimetype.startsWith('image/')) return cb(null, true);
-    cb(new Error('Only image files are allowed for avatars'));
+    const err = new Error('Only image files are allowed for avatars');
+    err.status = 400;
+    cb(err);
   },
 });
 
@@ -30,7 +32,9 @@ const uploadVideo = multer({
   limits: { fileSize: 200 * 1024 * 1024 }, // 200 MB
   fileFilter: (req, file, cb) => {
     if (file.mimetype.startsWith('video/')) return cb(null, true);
-    cb(new Error('Only video files are allowed'));
+    const err = new Error('Only video files are allowed');
+    err.status = 400;
+    cb(err);
   },
 });
 

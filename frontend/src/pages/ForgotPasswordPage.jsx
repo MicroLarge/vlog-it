@@ -12,11 +12,22 @@ export function ForgotPasswordPage() {
   const { requestPasswordReset } = useApp()
   const [email, setEmail] = useState('')
   const [sent, setSent] = useState(false)
+  const [error, setError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault()
-    requestPasswordReset(email)
-    setSent(true)
+    setError('')
+    setSent(false)
+    setSubmitting(true)
+    try {
+      await requestPasswordReset(email)
+      setSent(true)
+    } catch (err) {
+      setError(err.message || 'Request failed')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -44,13 +55,19 @@ export function ForgotPasswordPage() {
             />
           </div>
 
+          {error && (
+            <p className="auth-error" role="alert">
+              {error}
+            </p>
+          )}
+
           {sent && (
             <p className="auth-success">
               Dacă există un cont asociat adresei {email}, vei primi instrucțiunile de resetare.
             </p>
           )}
 
-          <button type="submit" className="auth-submit-btn">
+          <button type="submit" className="auth-submit-btn" disabled={submitting}>
             Send
           </button>
         </form>

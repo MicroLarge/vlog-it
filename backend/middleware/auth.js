@@ -1,4 +1,5 @@
 const jwt = require('jsonwebtoken');
+const mongoose = require('mongoose');
 
 function extractToken(req) {
   const header = req.headers.authorization || '';
@@ -16,6 +17,9 @@ function requireAuth(req, res, next) {
 
   try {
     const payload = jwt.verify(token, process.env.JWT_SECRET);
+    if (!payload?.userId || !mongoose.isValidObjectId(payload.userId)) {
+      return res.status(401).json({ message: 'Invalid or expired token' });
+    }
     req.userId = payload.userId;
     next();
   } catch {
@@ -26,8 +30,14 @@ function requireAuth(req, res, next) {
 function optionalAuth(req, res, next) {
   const token = extractToken(req);
   if (token) {
-    const payload = jwt.verify(token, process.env.JWT_SECRET);
-    req.userId = payload.userId;
+    try {
+      const payload = jwt.verify(token, process.env.JWT_SECRET);
+      if (payload?.userId && mongoose.isValidObjectId(payload.userId)) {
+        req.userId = payload.userId;
+      }
+    } catch {
+      // Ignore invalid or expired tokens; fall back to guest access
+    }
   }
   next();
 }

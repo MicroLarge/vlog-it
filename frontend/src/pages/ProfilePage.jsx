@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { Navigate } from 'react-router-dom'
 import iconCamera from '../assets/icon-camera.png'
 import { BackgroundArt } from '../components/BackgroundArt'
 import { CreateVlogModal } from '../components/CreateVlogModal'
@@ -15,15 +16,24 @@ import '../css/ProfilePage.css'
  */
 export function ProfilePage() {
   const {
+    isLoggedIn,
+    loading,
     user,
     vlogs,
+    refreshVlogs,
     updateProfile,
+    incrementViews,
     toggleLike,
     addComment,
+    deleteComment,
     createVlog,
     updateVlog,
     deleteVlog,
   } = useApp()
+
+  useEffect(() => {
+    refreshVlogs().catch(() => {})
+  }, [refreshVlogs])
 
   const [selectedTags, setSelectedTags] = useState([])
   const [isCreateOpen, setIsCreateOpen] = useState(false)
@@ -61,6 +71,9 @@ export function ProfilePage() {
       prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
     )
   }
+
+  if (loading) return null
+  if (!isLoggedIn || !user) return <Navigate to="/login" replace />
 
   return (
     <main className="profile-page">
@@ -167,6 +180,8 @@ export function ProfilePage() {
         onClose={() => setDetailVlogId(null)}
         onLike={toggleLike}
         onAddComment={addComment}
+        onDeleteComment={deleteComment}
+        onPlay={incrementViews}
       />
 
       <EditProfileModal

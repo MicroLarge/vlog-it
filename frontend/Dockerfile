@@ -1,11 +1,13 @@
 FROM node:22-alpine AS dev
 
+WORKDIR /frontend
+
+RUN chown -R node:node /frontend
+
 # Run as non-privileged
 USER node
 
-WORKDIR /frontend
-
-COPY --chown=node:node package*.json .
+COPY --chown=node:node package*.json ./
 RUN npm install
 
 COPY --chown=node:node . .

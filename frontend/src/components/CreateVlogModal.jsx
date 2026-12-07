@@ -5,15 +5,15 @@ import '../css/Modals.css'
 
 /**
  * Create-vlog modal matching Figma 11023:2 ("mod adaugare vlog").
- *
- * TODO(backend): Pass the selected `videoFile` via `FormData` to POST /api/vlogs.
  */
 export function CreateVlogModal({ isOpen, onClose, onCreate }) {
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
   const [tags, setTags] = useState('')
   const [fileName, setFileName] = useState('')
-  const [videoUrl, setVideoUrl] = useState(null)
+  const [videoFile, setVideoFile] = useState(null)
+  const [error, setError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
   const fileInputRef = useRef(null)
 
   useEffect(() => {
@@ -31,27 +31,39 @@ export function CreateVlogModal({ isOpen, onClose, onCreate }) {
     const file = event.target.files?.[0]
     if (!file) return
     setFileName(file.name)
-    if (file.type.startsWith('video/')) {
-      setVideoUrl(URL.createObjectURL(file))
-    } else {
-      setVideoUrl(null)
-    }
+    setVideoFile(file)
+    setError('')
   }
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault()
-    onCreate({
-      title,
-      description,
-      tags,
-      videoUrl,
-    })
-    setTitle('')
-    setDescription('')
-    setTags('')
-    setFileName('')
-    setVideoUrl(null)
-    onClose()
+    if (!videoFile) {
+      setError('Please select a video file.')
+      return
+    }
+    setError('')
+    setSubmitting(true)
+    try {
+      await onCreate({
+        title,
+        description,
+        tags,
+        videoFile,
+      })
+      setTitle('')
+      setDescription('')
+      setTags('')
+      setFileName('')
+      setVideoFile(null)
+      if (fileInputRef.current) {
+        fileInputRef.current.value = ''
+      }
+      onClose()
+    } catch (err) {
+      setError(err.message || 'Failed to create vlog')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -127,8 +139,13 @@ export function CreateVlogModal({ isOpen, onClose, onCreate }) {
                   onChange={(e) => setTags(e.target.value)}
                 />
               </div>
+              {error && (
+                <p className="auth-error" role="alert">
+                  {error}
+                </p>
+              )}
               <div className="vlog-form-actions">
-                <button type="submit" className="vlog-form-cta">
+                <button type="submit" className="vlog-form-cta" disabled={submitting}>
                   Post vlog
                 </button>
               </div>

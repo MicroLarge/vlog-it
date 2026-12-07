@@ -7,6 +7,9 @@ services:
       - "5173:5173"
     environment:
       - VITE_API_URL=http://localhost:8000
+    depends_on:
+      backend:
+        condition: service_healthy
     develop:
       watch:
         - action: sync
@@ -31,6 +34,12 @@ services:
     depends_on:
       mongo:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:8000/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+      start_period: 3s
     develop:
       watch:
         - action: sync+restart
@@ -49,9 +58,11 @@ services:
       - mongo-data:/data/db
     healthcheck:
       test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
-      interval: 10s
+      interval: 3s
       timeout: 5s
-      retries: 3
+      retries: 10
+      start_period: 2s
 
 volumes:
   mongo-data:
+  backend-uploads:

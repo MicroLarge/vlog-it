@@ -20,16 +20,24 @@ export function RegisterPage() {
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [error, setError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault()
     if (password !== confirmPassword) {
       setError('Parolele nu coincid.')
       return
     }
     setError('')
-    register({ fullName, telephone, email })
-    navigate('/')
+    setSubmitting(true)
+    try {
+      await register({ fullName, telephone, email, password })
+      navigate('/')
+    } catch (err) {
+      setError(err.message || 'Registration failed')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -100,7 +108,7 @@ export function RegisterPage() {
 
           {error && <p className="auth-error">{error}</p>}
 
-          <button type="submit" className="auth-submit-btn">
+          <button type="submit" className="auth-submit-btn" disabled={submitting}>
             Sign up
           </button>
         </form>

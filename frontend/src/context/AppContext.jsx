@@ -1,145 +1,229 @@
-import { useState } from 'react'
-import { INITIAL_USER, INITIAL_VLOGS } from '../data/initialVlogs'
+import { useCallback, useEffect, useState } from 'react'
+import { apiRequest } from '../api/client'
 import { AppContext } from './appContext'
 
 /**
  * Provides authentication, user profile, and vlog feed/CRUD state across pages.
- *
- * TODO(backend): Replace the local state + seed data below with API calls to
- * `import.meta.env.VITE_API_URL` (see `frontend/BACKEND_INTEGRATION.md`).
  */
 export function AppProvider({ children }) {
-  // TODO(backend): Hydrate `isLoggedIn` and `user` on mount via GET /api/auth/me
-  const [isLoggedIn, setIsLoggedIn] = useState(false)
-  const [user, setUser] = useState(INITIAL_USER)
-  // TODO(backend): Fetch `vlogs` on mount via GET /api/vlogs (start with [] instead of INITIAL_VLOGS)
-  const [vlogs, setVlogs] = useState(INITIAL_VLOGS)
+  const [user, setUser] = useState(null)
+  const [vlogs, setVlogs] = useState([])
+  const [loading, setLoading] = useState(true)
 
-  // TODO(backend): Call POST /api/auth/login with { email, password }, store token/session, and set user
-  const login = (email) => {
-    setUser((prev) => ({
-      ...prev,
-      email: email || prev.email,
-    }))
-    setIsLoggedIn(true)
-  }
+  const isLoggedIn = Boolean(user)
 
-  // TODO(backend): Call POST /api/auth/register with { fullName, telephone, email, password }
-  const register = ({ fullName, telephone, email }) => {
-    setUser((prev) => ({
-      ...prev,
-      username: fullName?.trim() || prev.username,
-      telephone: telephone?.trim() || prev.telephone,
-      email: email?.trim() || prev.email,
-    }))
-    setIsLoggedIn(true)
-  }
+  const refreshVlogs = useCallback(async () => {
+    const data = await apiRequest('/api/vlogs')
+    const list = Array.isArray(data) ? data : data?.vlogs || []
+    setVlogs(list)
+    return list
+  }, [])
 
-  // TODO(backend): Call POST /api/auth/logout and clear auth token/cookie
-  const logout = () => {
-    setIsLoggedIn(false)
-  }
+  useEffect(() => {
+    let cancelled = false
 
-  // TODO(backend): Call POST /api/auth/forgot-password with { email }
-  const requestPasswordReset = () => {}
-
-  // TODO(backend): Call PATCH /api/users/me (or multipart FormData if uploading avatarFile)
-  const updateProfile = ({ username, avatarUrl }) => {
-    setUser((prev) => ({
-      ...prev,
-      username: username?.trim() || prev.username,
-      avatarUrl: avatarUrl !== undefined ? avatarUrl : prev.avatarUrl,
-    }))
-  }
-
-  // TODO(backend): Call POST /api/vlogs/:id/like and sync returned like count/state
-  const toggleLike = (vlogId) => {
-    setVlogs((prev) =>
-      prev.map((vlog) => {
-        if (vlog.id !== vlogId) return vlog
-        const nextLiked = !vlog.liked
-        return {
-          ...vlog,
-          liked: nextLiked,
-          likes: nextLiked ? vlog.likes + 1 : Math.max(0, vlog.likes - 1),
+    async function hydrate() {
+      try {
+        const token = localStorage.getItem('token')
+        if (token) {
+          try {
+            const meData = await apiRequest('/api/auth/me')
+            if (!cancelled) {
+              setUser(meData.user)
+            }
+          } catch (err) {
+            if (err?.status === 401) {
+              localStorage.removeItem('token')
+              if (!cancelled) {
+                setUser(null)
+              }
+            }
+          }
         }
-      })
-    )
+
+        const maxAttempts = 3
+        for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+          if (cancelled) break
+          try {
+            const data = await apiRequest('/api/vlogs')
+            if (!cancelled) {
+              setVlogs(Array.isArray(data) ? data : data?.vlogs || [])
+            }
+            break
+          } catch (err) {
+            if (attempt === maxAttempts - 1) {
+              console.error(err)
+            } else {
+              await new Promise((resolve) => setTimeout(resolve, 1500))
+            }
+          }
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false)
+        }
+      }
+    }
+
+    hydrate()
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  const login = async (email, password) => {
+    const data = await apiRequest('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email, password }),
+    })
+    localStorage.setItem('token', data.token)
+    setUser(data.user)
+    await refreshVlogs().catch(() => {})
+    return data.user
   }
 
-  // TODO(backend): Call POST /api/vlogs/:id/comments with { text } and append returned comment
-  const addComment = (vlogId, text) => {
-    const trimmed = text.trim()
-    if (!trimmed) return
-    const authorName = isLoggedIn ? user.username : 'Guest'
-    const newComment = {
-      id: `c-${Date.now()}`,
-      author: authorName,
-      text: trimmed,
-      createdAt: 'Just now',
+  const register = async ({ fullName, telephone, email, password }) => {
+    const data = await apiRequest('/api/auth/register', {
+      method: 'POST',
+      body: JSON.stringify({ fullName, telephone, email, password }),
+    })
+    localStorage.setItem('token', data.token)
+    setUser(data.user)
+    await refreshVlogs().catch(() => {})
+    return data.user
+  }
+
+  const logout = async () => {
+    await apiRequest('/api/auth/logout', { method: 'POST' }).catch(() => {})
+    localStorage.removeItem('token')
+    setUser(null)
+    await refreshVlogs().catch(() => {})
+  }
+
+  const requestPasswordReset = (email) => {
+    return apiRequest('/api/auth/forgot-password', {
+      method: 'POST',
+      body: JSON.stringify({ email }),
+    })
+  }
+
+  const updateProfile = async ({ username, avatarFile }) => {
+    const formData = new FormData()
+    if (username !== undefined) {
+      formData.append('username', username)
     }
+    if (avatarFile) {
+      formData.append('avatar', avatarFile)
+    }
+    const data = await apiRequest('/api/users/me', {
+      method: 'PATCH',
+      body: formData,
+    })
+    setUser(data.user)
+    await refreshVlogs().catch(() => {})
+    return data.user
+  }
+
+  const incrementViews = async (vlogId) => {
+    try {
+      const data = await apiRequest(`/api/vlogs/${vlogId}/view`, {
+        method: 'POST',
+      })
+      setVlogs((prev) =>
+        prev.map((vlog) =>
+          vlog.id === vlogId ? { ...vlog, views: data.views } : vlog
+        )
+      )
+    } catch (err) {
+      console.error(err)
+    }
+  }
+
+  const toggleLike = async (vlogId) => {
+    if (!user) return
+    try {
+      const data = await apiRequest(`/api/vlogs/${vlogId}/like`, {
+        method: 'POST',
+      })
+      setVlogs((prev) =>
+        prev.map((vlog) =>
+          vlog.id === vlogId
+            ? { ...vlog, likes: data.likes, liked: data.liked }
+            : vlog
+        )
+      )
+    } catch (err) {
+      console.error(err)
+    }
+  }
+
+  const addComment = async (vlogId, text) => {
+    const trimmed = text.trim()
+    if (!trimmed) return null
+    const created = await apiRequest(`/api/vlogs/${vlogId}/comments`, {
+      method: 'POST',
+      body: JSON.stringify({ text: trimmed }),
+    })
     setVlogs((prev) =>
       prev.map((vlog) =>
         vlog.id === vlogId
-          ? { ...vlog, comments: [...vlog.comments, newComment] }
+          ? { ...vlog, comments: [...(vlog.comments || []), created] }
           : vlog
       )
     )
+    return created
   }
 
-  // TODO(backend): Call POST /api/vlogs with multipart FormData (videoFile, title, description, tags)
-  const createVlog = ({ title, description, tags, videoUrl, thumbnail }) => {
-    const parsedTags = Array.isArray(tags)
-      ? tags
-      : String(tags || '')
-          .split(',')
-          .map((t) => t.trim())
-          .filter(Boolean)
-
-    const newVlog = {
-      id: `vlog-${Date.now()}`,
-      title: title.trim() || 'VLOG IT NOU',
-      thumbnail: thumbnail || null,
-      videoUrl: videoUrl || null,
-      views: 1,
-      likes: 0,
-      liked: false,
-      tags: parsedTags.length > 0 ? parsedTags : ['IT'],
-      createdAt: 'Just now',
-      description: description.trim() || 'Fără descriere.',
-      author: user.username,
-      isMine: true,
-      comments: [],
-    }
-    setVlogs((prev) => [newVlog, ...prev])
-    return newVlog
-  }
-
-  // TODO(backend): Call PATCH /api/vlogs/:id with { title, description, tags }
-  const updateVlog = (vlogId, { title, description, tags }) => {
-    const parsedTags = Array.isArray(tags)
-      ? tags
-      : String(tags || '')
-          .split(',')
-          .map((t) => t.trim())
-          .filter(Boolean)
-
+  const deleteComment = async (vlogId, commentId) => {
+    await apiRequest(`/api/vlogs/${vlogId}/comments/${commentId}`, {
+      method: 'DELETE',
+    })
     setVlogs((prev) =>
       prev.map((vlog) =>
         vlog.id === vlogId
           ? {
               ...vlog,
-              title: title?.trim() || vlog.title,
-              description: description?.trim() ?? vlog.description,
-              tags: parsedTags,
+              comments: (vlog.comments || []).filter(
+                (comment) => comment.id !== commentId
+              ),
             }
           : vlog
       )
     )
   }
 
-  // TODO(backend): Call DELETE /api/vlogs/:id
-  const deleteVlog = (vlogId) => {
+  const createVlog = async ({ title, description, tags, videoFile }) => {
+    const formData = new FormData()
+    formData.append('title', title)
+    formData.append('description', description || '')
+    formData.append(
+      'tags',
+      Array.isArray(tags) ? JSON.stringify(tags) : String(tags || '')
+    )
+    if (videoFile) {
+      formData.append('video', videoFile)
+    }
+    const created = await apiRequest('/api/vlogs', {
+      method: 'POST',
+      body: formData,
+    })
+    setVlogs((prev) => [created, ...prev])
+    return created
+  }
+
+  const updateVlog = async (vlogId, { title, description, tags }) => {
+    const updated = await apiRequest(`/api/vlogs/${vlogId}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ title, description, tags }),
+    })
+    setVlogs((prev) =>
+      prev.map((vlog) => (vlog.id === vlogId ? updated : vlog))
+    )
+    return updated
+  }
+
+  const deleteVlog = async (vlogId) => {
+    await apiRequest(`/api/vlogs/${vlogId}`, { method: 'DELETE' })
     setVlogs((prev) => prev.filter((vlog) => vlog.id !== vlogId))
   }
 
@@ -147,15 +231,19 @@ export function AppProvider({ children }) {
     <AppContext.Provider
       value={{
         isLoggedIn,
+        loading,
         user,
         vlogs,
+        refreshVlogs,
         login,
         register,
         logout,
         requestPasswordReset,
         updateProfile,
+        incrementViews,
         toggleLike,
         addComment,
+        deleteComment,
         createVlog,
         updateVlog,
         deleteVlog,

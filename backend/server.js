@@ -34,8 +34,14 @@ app.use('/api/vlogs', vlogRoutes);
 // Error handler
 app.use((err, req, res, next) => {
   console.error(err);
-  res.status(err.status || 400).json({ message: err.message || 'Server error' });
+  const status = err.status || err.statusCode || (err.name === 'MulterError' ? 400 : 500);
+  res.status(status).json({ message: err.message || 'Server error' });
 });
+
+if (!process.env.MONGO_URL || !process.env.JWT_SECRET) {
+  console.error('Missing required environment variables: MONGO_URL and JWT_SECRET must be set.');
+  process.exit(1);
+}
 
 // Connect DB and start server
 const PORT = process.env.PORT || 8000;
