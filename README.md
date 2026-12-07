@@ -9,6 +9,12 @@ Vlogging platform thing
 **Database**: MongoDB
 **Infra**: Docker & Docker Compose
 
+## Implementation summary:
+
+- Authentication implemented with `jsonwebtoken`
+- Hashed passwords with `bcryptjs`
+- Multer for video uploads
+
 ## Usage:
 - Copy `.env.example` into `.env`: `cp .env.example .env`
 - Add a jsonwebtoken key in `.env` (or just generate one: `openssl rand -hex 64`)
