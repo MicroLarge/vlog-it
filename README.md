@@ -5,8 +5,11 @@ Vlogging platform thing
 ## Technologies used:
 
 **Frontend**: React.js, CSS, React Router
+
 **Backend**: Express.js, Mongoose, jsonwebtoken, bcryptjs, multer, CORS, dotenv
+
 **Database**: MongoDB
+
 **Infra**: Docker & Docker Compose
 
 ## Implementation summary:
